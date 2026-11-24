@@ -32,3 +32,5 @@ balance_carv2.0\app_st_imu.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_
 balance_carv2.0\app_st_imu.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 balance_carv2.0\app_st_imu.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
 balance_carv2.0\app_st_imu.o: ../bsp/bsp_st_i2c.h
+balance_carv2.0\app_st_imu.o: ../bsp/drv_oled.h
+balance_carv2.0\app_st_imu.o: ../bsp/drv_oled_data.h

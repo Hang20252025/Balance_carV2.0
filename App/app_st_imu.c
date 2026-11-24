@@ -2,10 +2,12 @@
 
 #include <math.h>
 #include "bsp_st_i2c.h"
+#include "drv_oled.h"
+
 
 #define APP_ST_IMU_ADDRESS                  0x68U
 #define APP_ST_IMU_REG_WHO_AM_I             0x75U
-#define APP_ST_IMU_WHO_AM_I_MPU6050         0x68U
+#define APP_ST_IMU_WHO_AM_I_MPU6050         0x74U
 #define APP_ST_IMU_REG_SMPLRT_DIV           0x19U
 #define APP_ST_IMU_REG_CONFIG               0x1AU
 #define APP_ST_IMU_REG_GYRO_CONFIG          0x1BU
@@ -99,12 +101,16 @@ static float APP_ST_IMU_MeasureComplementAngle(
 }
 
 HAL_StatusTypeDef APP_ST_IMU_Init(uint32_t calibration_samples)
-{
+{   
     uint8_t who_am_i = 0U;
     uint32_t i;
     float gyro_x_sum = 0.0f;
     float gyro_y_sum = 0.0f;
     float gyro_z_sum = 0.0f;
+
+OLED_Init();
+  OLED_ShowString(0, 0, "imu adress", OLED_8X16);
+  
 
     if (BSP_ST_I2C_ReadRegister(
             BSP_ST_I2C_ID_2,
@@ -116,7 +122,8 @@ HAL_StatusTypeDef APP_ST_IMU_Init(uint32_t calibration_samples)
     {
         return HAL_ERROR;
     }
-
+    OLED_ShowHexNum(0, 16, who_am_i, 2, OLED_8X16);
+    OLED_Update();
     if (who_am_i != APP_ST_IMU_WHO_AM_I_MPU6050)
     {
         return HAL_ERROR;
