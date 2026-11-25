@@ -108,9 +108,7 @@ HAL_StatusTypeDef APP_ST_IMU_Init(uint32_t calibration_samples)
     float gyro_y_sum = 0.0f;
     float gyro_z_sum = 0.0f;
 
-OLED_Init();
-  OLED_ShowString(0, 0, "imu adress", OLED_8X16);
-  
+
 
     if (BSP_ST_I2C_ReadRegister(
             BSP_ST_I2C_ID_2,
@@ -122,8 +120,7 @@ OLED_Init();
     {
         return HAL_ERROR;
     }
-    OLED_ShowHexNum(0, 16, who_am_i, 2, OLED_8X16);
-    OLED_Update();
+
     if (who_am_i != APP_ST_IMU_WHO_AM_I_MPU6050)
     {
         return HAL_ERROR;
