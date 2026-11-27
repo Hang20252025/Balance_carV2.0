@@ -26,6 +26,9 @@ typedef struct
 } APP_ST_BALANCE_PID_State;
 
 static APP_ST_BALANCE_PID_State s_balance_pid;
+static float s_balance_pid_kp = APP_ST_BALANCE_PID_KP;
+static float s_balance_pid_ki = APP_ST_BALANCE_PID_KI;
+static float s_balance_pid_kd = APP_ST_BALANCE_PID_KD;
 
 static float APP_ST_BALANCE_PID_Clamp(
     float value,
@@ -128,6 +131,9 @@ HAL_StatusTypeDef APP_ST_BALANCE_PID_Init(void)
     HAL_StatusTypeDef status;
 
     s_balance_pid.integral = 0.0f;
+    s_balance_pid_kp = APP_ST_BALANCE_PID_KP;
+    s_balance_pid_ki = APP_ST_BALANCE_PID_KI;
+    s_balance_pid_kd = APP_ST_BALANCE_PID_KD;
     s_balance_pid.last_update_tick = HAL_GetTick();
     s_balance_pid.initialized = 0U;
     s_balance_pid.motor_direction_known[0] = 0U;
@@ -140,6 +146,39 @@ HAL_StatusTypeDef APP_ST_BALANCE_PID_Init(void)
     }
 
     s_balance_pid.initialized = 1U;
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKp(float kp)
+{
+    if (!APP_ST_BALANCE_PID_IsFinite(kp))
+    {
+        return HAL_ERROR;
+    }
+
+    s_balance_pid_kp = kp;
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKi(float ki)
+{
+    if (!APP_ST_BALANCE_PID_IsFinite(ki))
+    {
+        return HAL_ERROR;
+    }
+
+    s_balance_pid_ki = ki;
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKd(float kd)
+{
+    if (!APP_ST_BALANCE_PID_IsFinite(kd))
+    {
+        return HAL_ERROR;
+    }
+
+    s_balance_pid_kd = kd;
     return HAL_OK;
 }
 
@@ -185,12 +224,18 @@ HAL_StatusTypeDef APP_ST_BALANCE_PID_Update(const APP_ST_IMU_Data *imu_data)
         -APP_ST_BALANCE_PID_MAX_INTEGRAL,
         APP_ST_BALANCE_PID_MAX_INTEGRAL);
 
-    output = (APP_ST_BALANCE_PID_KP * error) +
-             (APP_ST_BALANCE_PID_KI * s_balance_pid.integral) +
-             (APP_ST_BALANCE_PID_KD * imu_data->gyro_y_deg_s);
+    output = (s_balance_pid_kp * error) +
+             (s_balance_pid_ki * s_balance_pid.integral) +
+             (s_balance_pid_kd * imu_data->gyro_y_deg_s);
 #if APP_ST_BALANCE_CONTROL_REVERSE
     output = -output;
 #endif
+    if (!APP_ST_BALANCE_PID_IsFinite(output))
+    {
+        status = APP_ST_BALANCE_PID_Stop();
+        return (status == HAL_OK) ? HAL_BUSY : HAL_ERROR;
+    }
+
     output = APP_ST_BALANCE_PID_Clamp(
         output,
         -APP_ST_BALANCE_PID_MAX_OUTPUT,

@@ -6,5 +6,8 @@
 HAL_StatusTypeDef APP_ST_BALANCE_PID_Init(void);
 HAL_StatusTypeDef APP_ST_BALANCE_PID_Update(const APP_ST_IMU_Data *imu_data);
 HAL_StatusTypeDef APP_ST_BALANCE_PID_Stop(void);
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKp(float kp);
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKi(float ki);
+HAL_StatusTypeDef APP_ST_BALANCE_PID_SetKd(float kd);
 
 #endif /* APP_ST_BALANCE_PID_H */

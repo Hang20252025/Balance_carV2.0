@@ -23,13 +23,14 @@
 #include "usart.h"
 #include "gpio.h"
 
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "drv_oled.h"
 #include "bsp_st_i2c.h"
 #include "app_st_balance_pid.h"
 #include "app_st_imu.h"
+#include "app_vofa.h"
+#include "app_vofa_test.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -94,9 +95,10 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM2_Init();
-  MX_USART1_UART_Init();
   MX_I2C1_Init();
   MX_I2C2_Init();
+  MX_USART2_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
   if (BSP_ST_I2C_Init() != HAL_OK)
@@ -116,6 +118,14 @@ int main(void)
   {
     Error_Handler();
   }
+  if (APP_VOFA_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (APP_VOFA_TEST_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -131,6 +141,11 @@ int main(void)
       {
         Error_Handler();
       }
+
+      if (APP_VOFA_TEST_Send(&imu_data) != HAL_OK)
+      {
+        Error_Handler();
+      }
     }
     else
     {
@@ -140,12 +155,17 @@ int main(void)
       }
     }
 
+    if (APP_VOFA_Process() != HAL_OK)
+    {
+      Error_Handler();
+    }
+
     HAL_Delay(5U);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
-   /* USER CODE END 3 */
+  /* USER CODE END 3 */
 }
 
 /**

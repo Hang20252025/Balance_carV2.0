@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "main.h"
+#include "usart.h"
 
 #define BSP_ST_UART_COUNT 4U
 #define BSP_ST_UART_RX_BUFFER_SIZE 256U
@@ -15,9 +16,8 @@
 
 /*
  * Map configured CubeMX UART handles here; unconfigured slots stay NULL.
- * When mapping a handle, include the generated usart.h before this header.
  */
-#define BSP_ST_UART_1_HANDLE NULL
+#define BSP_ST_UART_1_HANDLE (&huart1)
 #define BSP_ST_UART_2_HANDLE NULL
 #define BSP_ST_UART_3_HANDLE NULL
 #define BSP_ST_UART_4_HANDLE NULL

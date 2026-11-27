@@ -128,9 +128,6 @@ HAL_StatusTypeDef BSP_ST_UART_Init(void)
         {
             continue;
         }
-        {
-            continue;
-        }
 
         status = BSP_ST_UART_ArmReceive(i);//启动接收中断
         if (status != HAL_OK)

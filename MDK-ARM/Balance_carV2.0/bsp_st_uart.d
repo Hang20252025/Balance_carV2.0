@@ -30,3 +30,4 @@ balance_carv2.0\bsp_st_uart.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal
 balance_carv2.0\bsp_st_uart.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 balance_carv2.0\bsp_st_uart.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 balance_carv2.0\bsp_st_uart.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
+balance_carv2.0\bsp_st_uart.o: ../Core/Inc/usart.h
