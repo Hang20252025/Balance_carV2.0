@@ -1,6 +1,7 @@
 balance_carv2.0\app_vofa.o: ..\App\app_vofa.c
 balance_carv2.0\app_vofa.o: ..\App\app_vofa.h
 balance_carv2.0\app_vofa.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+balance_carv2.0\app_vofa.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 balance_carv2.0\app_vofa.o: ../Core/Inc/main.h
 balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
 balance_carv2.0\app_vofa.o: ../Core/Inc/stm32f1xx_hal_conf.h
@@ -9,7 +10,6 @@ balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_de
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Include/core_cm3.h
-balance_carv2.0\app_vofa.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Include/cmsis_version.h
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 balance_carv2.0\app_vofa.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -30,8 +30,7 @@ balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pw
 balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 balance_carv2.0\app_vofa.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
-balance_carv2.0\app_vofa.o: ..\App\app_st_balance_pid.h
-balance_carv2.0\app_vofa.o: ..\App\app_st_imu.h
+balance_carv2.0\app_vofa.o: ..\App\app_vofa_config.h
 balance_carv2.0\app_vofa.o: ../bsp/bsp_st_uart.h
 balance_carv2.0\app_vofa.o: ../Core/Inc/usart.h
 balance_carv2.0\app_vofa.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h

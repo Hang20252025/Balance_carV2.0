@@ -1,6 +1,6 @@
 #include "app_vofa.h"
 
-#include "app_st_balance_pid.h"
+#include "app_vofa_config.h"
 #include "bsp_st_uart.h"
 
 #include <float.h>
@@ -9,13 +9,13 @@
 #include <string.h>
 
 #define APP_VOFA_TX_BUFFER_SIZE       256U
-#define APP_VOFA_RX_BUFFER_SIZE       32U
 #define APP_VOFA_RX_CHUNK_SIZE        32U
 
-static char s_rx_frame[APP_VOFA_RX_BUFFER_SIZE];
+static char s_rx_frame[APP_VOFA_RX_FRAME_BUFFER_SIZE];
 static uint8_t s_rx_frame_length;
 static uint8_t s_rx_frame_active;
 static uint8_t s_rx_frame_overflow;
+static APP_VOFA_ParsedData s_parsed_data;
 
 static uint8_t APP_VOFA_IsFinite(float value)
 {
@@ -45,6 +45,56 @@ static uint8_t APP_VOFA_IsValidChannelName(const char *name)
     return 1U;
 }
 
+static HAL_StatusTypeDef APP_VOFA_StoreValue(const char *key, float value)
+{
+    size_t i;
+    size_t key_length;
+    size_t free_index = APP_VOFA_RX_VALUE_COUNT;
+
+    if ((key == NULL) || (*key == '\0') || !APP_VOFA_IsFinite(value))
+    {
+        return HAL_ERROR;
+    }
+
+    key_length = strlen(key);
+    if (key_length >= APP_VOFA_RX_KEY_BUFFER_SIZE)
+    {
+        return HAL_ERROR;
+    }
+
+    for (i = 0U; i < APP_VOFA_RX_VALUE_COUNT; i++)
+    {
+        if ((s_parsed_data.values[i].valid != 0U) &&
+            (strcmp(s_parsed_data.values[i].key, key) == 0))
+        {
+            s_parsed_data.values[i].value = value;
+            s_parsed_data.values[i].updated = 1U;
+            return HAL_OK;
+        }
+
+        if ((free_index == APP_VOFA_RX_VALUE_COUNT) &&
+            (s_parsed_data.values[i].valid == 0U))
+        {
+            free_index = i;
+        }
+    }
+
+    if (free_index == APP_VOFA_RX_VALUE_COUNT)
+    {
+        return HAL_BUSY;
+    }
+
+    memcpy(
+        s_parsed_data.values[free_index].key,
+        key,
+        key_length + 1U);
+    s_parsed_data.values[free_index].value = value;
+    s_parsed_data.values[free_index].valid = 1U;
+    s_parsed_data.values[free_index].updated = 1U;
+
+    return HAL_OK;
+}
+
 static HAL_StatusTypeDef APP_VOFA_ParseFrame(void)
 {
     char *separator;
@@ -53,7 +103,7 @@ static HAL_StatusTypeDef APP_VOFA_ParseFrame(void)
     float value;
 
     s_rx_frame[s_rx_frame_length] = '\0';
-    separator = strchr(s_rx_frame, ':');
+    separator = strchr(s_rx_frame, APP_VOFA_RX_KEY_VALUE_SEPARATOR);
     if (separator == NULL)
     {
         return HAL_OK;
@@ -68,27 +118,14 @@ static HAL_StatusTypeDef APP_VOFA_ParseFrame(void)
         return HAL_OK;
     }
 
-    if (strcmp(s_rx_frame, "kp") == 0)
-    {
-        return APP_ST_BALANCE_PID_SetKp(value);
-    }
-    if (strcmp(s_rx_frame, "ki") == 0)
-    {
-        return APP_ST_BALANCE_PID_SetKi(value);
-    }
-    if (strcmp(s_rx_frame, "kd") == 0)
-    {
-        return APP_ST_BALANCE_PID_SetKd(value);
-    }
-
-    return HAL_OK;
+    return APP_VOFA_StoreValue(s_rx_frame, value);
 }
 
 static HAL_StatusTypeDef APP_VOFA_ProcessByte(uint8_t byte)
 {
     HAL_StatusTypeDef status;
 
-    if (byte == (uint8_t)'[')
+    if (byte == (uint8_t)APP_VOFA_RX_FRAME_START_CHAR)
     {
         s_rx_frame_length = 0U;
         s_rx_frame_active = 1U;
@@ -101,7 +138,7 @@ static HAL_StatusTypeDef APP_VOFA_ProcessByte(uint8_t byte)
         return HAL_OK;
     }
 
-    if (byte == (uint8_t)']')
+    if (byte == (uint8_t)APP_VOFA_RX_FRAME_END_CHAR)
     {
         if (s_rx_frame_overflow != 0U)
         {
@@ -119,7 +156,7 @@ static HAL_StatusTypeDef APP_VOFA_ProcessByte(uint8_t byte)
         return HAL_OK;
     }
 
-    if (s_rx_frame_length >= (APP_VOFA_RX_BUFFER_SIZE - 1U))
+    if (s_rx_frame_length >= (APP_VOFA_RX_FRAME_BUFFER_SIZE - 1U))
     {
         s_rx_frame_overflow = 1U;
         return HAL_OK;
@@ -134,6 +171,7 @@ HAL_StatusTypeDef APP_VOFA_Init(void)
     s_rx_frame_length = 0U;
     s_rx_frame_active = 0U;
     s_rx_frame_overflow = 0U;
+    memset(&s_parsed_data, 0, sizeof(s_parsed_data));
 
     return BSP_ST_UART_Init();
 }
@@ -188,7 +226,7 @@ HAL_StatusTypeDef APP_VOFA_Send(
         (uint16_t)used);
 }
 
-HAL_StatusTypeDef APP_VOFA_Process(void)
+HAL_StatusTypeDef APP_VOFA_Receive(void)
 {
     uint8_t rx_buffer[APP_VOFA_RX_CHUNK_SIZE];
     uint16_t received_size;
@@ -216,3 +254,22 @@ HAL_StatusTypeDef APP_VOFA_Process(void)
 
     return HAL_OK;
 }
+
+HAL_StatusTypeDef APP_VOFA_GetParsedData(APP_VOFA_ParsedData *data)
+{
+    size_t i;
+
+    if (data == NULL)
+    {
+        return HAL_ERROR;
+    }
+
+    *data = s_parsed_data;
+    for (i = 0U; i < APP_VOFA_RX_VALUE_COUNT; i++)
+    {
+        s_parsed_data.values[i].updated = 0U;
+    }
+
+    return HAL_OK;
+}
+

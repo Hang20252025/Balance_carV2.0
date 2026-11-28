@@ -1,7 +1,5 @@
 balance_carv2.0\app_st_balance_pid.o: ..\App\app_st_balance_pid.c
 balance_carv2.0\app_st_balance_pid.o: ..\App\app_st_balance_pid.h
-balance_carv2.0\app_st_balance_pid.o: ..\App\app_st_imu.h
-balance_carv2.0\app_st_balance_pid.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 balance_carv2.0\app_st_balance_pid.o: ../Core/Inc/main.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
 balance_carv2.0\app_st_balance_pid.o: ../Core/Inc/stm32f1xx_hal_conf.h
@@ -10,6 +8,7 @@ balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Include/core_cm3.h
+balance_carv2.0\app_st_balance_pid.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Include/cmsis_version.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -31,6 +30,4 @@ balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 balance_carv2.0\app_st_balance_pid.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
-balance_carv2.0\app_st_balance_pid.o: ../bsp/bsp_st_motor.h
-balance_carv2.0\app_st_balance_pid.o: ../Core/Inc/tim.h
 balance_carv2.0\app_st_balance_pid.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h

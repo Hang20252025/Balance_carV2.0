@@ -30,7 +30,8 @@
 #include "app_st_balance_pid.h"
 #include "app_st_imu.h"
 #include "app_vofa.h"
-#include "app_vofa_test.h"
+#include <string.h>
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,6 +52,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+static APP_ST_BALANCE_PID s_balance_pid;
+static uint32_t s_balance_pid_last_tick;
+static volatile float s_balance_pid_output;
 
 /* USER CODE END PV */
 
@@ -101,66 +105,58 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  if (BSP_ST_I2C_Init() != HAL_OK)
-  {
-    Error_Handler();
-  }
 
-  if (APP_ST_IMU_Init(400U) != HAL_OK)
-  {
-    Error_Handler();
-  }
   OLED_Init();
-  OLED_ShowString(0, 0, "Balance PID", OLED_8X16);
+  OLED_ShowString(0, 0, "ki:", OLED_8X16);
+  OLED_ShowString(0, 16, "kd:", OLED_8X16);
   OLED_Update();
 
-  if (APP_ST_BALANCE_PID_Init() != HAL_OK)
-  {
-    Error_Handler();
-  }
   if (APP_VOFA_Init() != HAL_OK)
   {
     Error_Handler();
   }
-  if (APP_VOFA_TEST_Init() != HAL_OK)
-  {
-    Error_Handler();
-  }
+
+  APP_VOFA_ParsedData parsed;
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    APP_ST_IMU_Data imu_data;
 
-    if (APP_ST_IMU_Update() == HAL_OK)
+    if (APP_VOFA_Receive() != HAL_OK)
     {
-      APP_ST_IMU_GetData(&imu_data);
-      if (APP_ST_BALANCE_PID_Update(&imu_data) == HAL_ERROR)
-      {
         Error_Handler();
-      }
-
-      if (APP_VOFA_TEST_Send(&imu_data) != HAL_OK)
-      {
-        Error_Handler();
-      }
-    }
-    else
-    {
-      if (APP_ST_BALANCE_PID_Stop() != HAL_OK)
-      {
-        Error_Handler();
-      }
     }
 
-    if (APP_VOFA_Process() != HAL_OK)
+    if (APP_VOFA_GetParsedData(&parsed) != HAL_OK)
     {
-      Error_Handler();
+        Error_Handler();
     }
 
-    HAL_Delay(5U);
+    uint8_t oled_updated = 0U;
+    for (size_t i = 0U; i < APP_VOFA_RX_VALUE_COUNT; i++)
+    {
+        if ((parsed.values[i].valid != 0U) &&
+            (parsed.values[i].updated != 0U))
+        {
+            if (strcmp(parsed.values[i].key, "ki") == 0)
+            {
+                OLED_ShowFloatNum(32, 0, parsed.values[i].value, 3U, 2U, OLED_8X16);
+                oled_updated = 1U;
+            }
+            else if (strcmp(parsed.values[i].key, "kd") == 0)
+            {
+                OLED_ShowFloatNum(32, 16, parsed.values[i].value, 3U, 2U, OLED_8X16);
+                oled_updated = 1U;
+            }
+        }
+    }
+    if (oled_updated != 0U)
+    {
+        OLED_Update();
+    }
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

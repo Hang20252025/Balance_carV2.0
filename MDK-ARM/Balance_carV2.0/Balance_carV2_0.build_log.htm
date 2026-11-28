@@ -27,7 +27,21 @@ Project File Date:  11/27/2026
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'Balance_carV2.0'
-"Balance_carV2.0\Balance_carV2_0.axf" - 0 Error(s), 0 Warning(s).
+compiling app_vofa_test.c...
+"no source": Error:  #5: cannot open source input file "..\App\app_vofa_test.c": No such file or directory
+..\App\app_vofa_test.c: 0 warnings, 1 error
+compiling main.c...
+../bsp/bsp_st_i2c.h(67): warning:  #1-D: last line of file ends without a newline
+  #endif /* BSP_ST_I2C_H */
+../Core/Src/main.c(55): warning:  #177-D: variable "s_balance_pid"  was declared but never referenced
+  static APP_ST_BALANCE_PID s_balance_pid;
+../Core/Src/main.c(56): warning:  #177-D: variable "s_balance_pid_last_tick"  was declared but never referenced
+  static uint32_t s_balance_pid_last_tick;
+../Core/Src/main.c: 3 warnings, 0 errors
+linking...
+Program Size: Code=19812 RO-data=3144 RW-data=24 ZI-data=4384  
+FromELF: creating hex file...
+"Balance_carV2.0\Balance_carV2_0.axf" - 0 Error(s), 3 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -50,7 +64,7 @@ Package Vendor: Keil
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE:5.0.1
-Build Time Elapsed:  00:00:00
+Build Time Elapsed:  00:00:02
 </pre>
 </body>
 </html>

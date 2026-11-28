@@ -39,4 +39,5 @@ balance_carv2.0\main.o: ../bsp/bsp_st_i2c.h
 balance_carv2.0\main.o: ../App/app_st_balance_pid.h
 balance_carv2.0\main.o: ../App/app_st_imu.h
 balance_carv2.0\main.o: ../App/app_vofa.h
-balance_carv2.0\main.o: ../App/app_vofa_test.h
+balance_carv2.0\main.o: ../App/app_vofa_config.h
+balance_carv2.0\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
